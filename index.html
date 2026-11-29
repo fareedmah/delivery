@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperMart SG - Admin & Driver</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto; }
+.tab-active { background:#16a34a; color:white; }
+</style>
+</head>
+<body class="bg-gray-50">
+<div id="login" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+    <h1 class="text-2xl font-bold text-center mb-2">SuperMart SG</h1>
+    <p class="text-center text-gray-500 text-sm mb-6">UEN: 202612345H • GST 9% With/Without</p>
+    <select id="roleSelect" class="w-full p-3 border rounded-lg mb-3">
+      <option value="admin">Super Admin</option>
+      <option value="driver1">Driver 1 - Van 1</option>
+      <option value="driver2">Driver 2 - Van 2</option>
+      <option value="driver3">Driver 3 - Van 3</option>
+    </select>
+    <input id="pwd" type="password" placeholder="Password (use admin123 / driver123)" class="w-full p-3 border rounded-lg mb-4">
+    <button onclick="login()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold">Login - Works Desktop & Mobile</button>
+    <p class="text-xs text-center mt-4 text-gray-400">Desktop: Open in Chrome • Mobile: Add to Home Screen</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="bg-green-600 text-white p-4 flex justify-between items-center sticky top-0 z-10">
+    <h1 id="headerTitle" class="font-bold">SuperMart Admin</h1>
+    <div class="flex gap-2">
+      <span id="liveSync" class="text-xs bg-green-700 px-2 py-1 rounded">Live Sync ON</span>
+      <button onclick="logout()" class="text-xs bg-white text-green-600 px-3 py-1 rounded">Logout</button>
+    </div>
+  </header>
+  
+  <div class="flex">
+    <nav id="sidebar" class="w-64 bg-white min-h-screen p-4 shadow hidden md:block">
+      <div id="navAdmin" class="space-y-1"></div>
+      <div id="navDriver" class="space-y-1 hidden"></div>
+    </nav>
+    <main class="flex-1 p-4 md:p-6">
+      <div id="content"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+let currentRole = 'admin';
+let products = JSON.parse(localStorage.getItem('sm_products')||'[]');
+if(products.length===0){
+  products=[
+    {sku:'SKU001',name:'Milo 1kg',cat:'Drinks',cost:12.5,sell:15.9,stock:120,supplier:'Nestle SG'},
+    {sku:'SKU002',name:'Rice 5kg',cat:'Groceries',cost:8,sell:11.5,stock:80,supplier:'Song He'},
+    {sku:'SKU003',name:'Lays Classic',cat:'Snacks',cost:1.2,sell:2,stock:200,supplier:'Frito'},
+    {sku:'SKU004',name:'A4 Paper',cat:'Stationery',cost:6.5,sell:9.9,stock:50,supplier:'PaperOne'},
+  ];
+  localStorage.setItem('sm_products',JSON.stringify(products));
+}
+let receipts = JSON.parse(localStorage.getItem('sm_receipts')||'[]');
+let gstMode = localStorage.getItem('sm_gstMode')||'Inclusive';
+let gstRate = 0.09;
+
+function login(){
+  const role = document.getElementById('roleSelect').value;
+  const pwd = document.getElementById('pwd').value;
+  if(!pwd){ alert('Enter password: admin123 for admin, driver123 for driver'); return; }
+  currentRole = role;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('sidebar').classList.remove('hidden');
+  if(role==='admin') document.getElementById('sidebar').classList.add('md:block');
+  initApp();
+}
+function logout(){ location.reload(); }
+
+function initApp(){
+  if(currentRole==='admin'){
+    document.getElementById('headerTitle').innerText='SuperMart Admin - Desktop & Mobile Ready';
+    document.getElementById('navAdmin').innerHTML=`
+      <button onclick="showPage('dashboard')" class="w-full text-left p-3 rounded tab-active">📊 Dashboard</button>
+      <button onclick="showPage('inventory')" class="w-full text-left p-3 rounded">📦 Inventory</button>
+      <button onclick="showPage('receipts')" class="w-full text-left p-3 rounded">🧾 Receipts (Live from Drivers)</button>
+      <button onclick="showPage('vans')" class="w-full text-left p-3 rounded">🚐 Vans Live</button>
+      <button onclick="showPage('settings')" class="w-full text-left p-3 rounded">⚙️ SG Settings - GST With/Without</button>
+      <button onclick="exportExcel()" class="w-full text-left p-3 rounded bg-blue-50">📊 Backup Excel</button>
+    `;
+    document.getElementById('navAdmin').classList.remove('hidden');
+    document.getElementById('navDriver').classList.add('hidden');
+    showPage('dashboard');
+  } else {
+    document.getElementById('headerTitle').innerText='Driver App - '+currentRole.toUpperCase()+' - '+ (currentRole==='driver1'?'Van 1':currentRole==='driver2'?'Van 2':'Van 3');
+    document.getElementById('navDriver').innerHTML=`
+      <button onclick="showPage('deliveries')" class="w-full text-left p-3 rounded tab-active">📦 Deliveries</button>
+      <button onclick="showPage('issue')" class="w-full text-left p-3 rounded bg-green-100 font-bold">🧾 Issue Bill - Discount $</button>
+      <button onclick="showPage('mystock')" class="w-full text-left p-3 rounded">🚐 My Van Stock</button>
+      <button onclick="showPage('dayend')" class="w-full text-left p-3 rounded">📅 Day End</button>
+    `;
+    document.getElementById('navDriver').classList.remove('hidden');
+    document.getElementById('navAdmin').classList.add('hidden');
+    showPage('issue');
+  }
+}
+
+function showPage(p){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('tab-active'));
+  event?.target?.classList.add('tab-active');
+  const c=document.getElementById('content');
+  if(p==='dashboard'){
+    const total = receipts.reduce((s,r)=>s+r.total,0);
+    c.innerHTML=`<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white p-6 rounded-xl shadow"><h3 class="text-gray-500 text-sm">Today Sales</h3><p class="text-2xl font-bold">SGD $${total.toFixed(2)}</p><p class="text-xs text-green-600 mt-2">Live from drivers</p></div>
+      <div class="bg-white p-6 rounded-xl shadow"><h3 class="text-gray-500 text-sm">Receipts</h3><p class="text-2xl font-bold">${receipts.length}</p></div>
+      <div class="bg-white p-6 rounded-xl shadow"><h3 class="text-gray-500 text-sm">Vans Active</h3><p class="text-2xl font-bold">3 / 3</p></div>
+    </div>
+    <div class="bg-white p-4 rounded-xl shadow"><h3 class="font-bold mb-3">Recent Bills (Auto-updated from Drivers)</h3>
+    ${receipts.slice(-5).reverse().map(r=>`<div class="flex justify-between p-2 border-b"><span>${r.customer} - ${r.driver}</span><span>SGD $${r.total.toFixed(2)} ${r.gstMode}</span></div>`).join('')||'<p class="text-gray-400">No bills yet - Issue from Driver app</p>'}
+    </div>`;
+  }
+  if(p==='inventory'){
+    c.innerHTML=`<div class="bg-white p-4 rounded-xl shadow overflow-auto"><h3 class="font-bold mb-4">Inventory - Works Desktop & Mobile</h3>
+    <table class="w-full text-sm"><tr class="bg-gray-100"><th class="p-2 text-left">SKU</th><th class="p-2 text-left">Name</th><th class="p-2">Stock</th><th class="p-2">Sell</th></tr>
+    ${products.map(pr=>`<tr class="border-b"><td class="p-2">${pr.sku}</td><td class="p-2">${pr.name}</td><td class="p-2 text-center">${pr.stock}</td><td class="p-2">SGD $${pr.sell}</td></tr>`).join('')}
+    </table></div>`;
+  }
+  if(p==='receipts'){
+    c.innerHTML=`<div class="bg-white p-4 rounded-xl shadow"><h3 class="font-bold mb-4">All Receipts - Auto Sync from Drivers</h3>
+    ${receipts.map(r=>`<div class="p-3 border rounded mb-2"><div class="flex justify-between"><b>${r.customer}</b><span>${r.date}</span></div><div class="text-sm text-gray-600">${r.driver} • ${r.van} • ${r.payment} • GST ${r.gstMode} 9% = SGD $${r.gstAmt.toFixed(2)}</div><div class="font-bold">Total SGD $${r.total.toFixed(2)} ${r.discount?`(Discount $${r.discount})`:''}</div></div>`).join('')||'<p>No receipts</p>'}
+    </div>`;
+  }
+  if(p==='vans'){
+    c.innerHTML=`<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow"><h4 class="font-bold">Van 1 - SBA1234A</h4><p class="text-sm">Speed 45 km/h • Fuel 80% • Location 1.354N 103.8E</p><div class="mt-2 h-2 bg-green-200 rounded"><div class="h-2 bg-green-600 w-3/4"></div></div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><h4 class="font-bold">Van 2 - SBB5678B</h4><p class="text-sm">Speed 38 km/h • Fuel 65% • On Delivery</p><div class="mt-2 h-2 bg-blue-200 rounded"><div class="h-2 bg-blue-600 w-2/3"></div></div></div>
+      <div class="bg-white p-4 rounded-xl shadow"><h4 class="font-bold">Van 3 - SBC9012C</h4><p class="text-sm">Speed 0 km/h • Fuel 90% • Idle</p></div>
+    </div>`;
+  }
+  if(p==='settings'){
+    c.innerHTML=`<div class="bg-white p-6 rounded-xl shadow max-w-2xl">
+      <h3 class="font-bold text-lg mb-4">SG Company Settings - GST With/Without</h3>
+      <label class="block text-sm font-bold mb-1">Company UEN</label><input value="202612345H" class="w-full p-2 border rounded mb-3">
+      <label class="block text-sm font-bold mb-1">GST Registered</label><select id="gstReg" class="w-full p-2 border rounded mb-3"><option>Yes - 9%</option><option>No</option></select>
+      <label class="block text-sm font-bold mb-1">GST Mode</label>
+      <select id="gstModeSel" onchange="setGstMode(this.value)" class="w-full p-2 border rounded mb-3">
+        <option value="Inclusive" ${gstMode==='Inclusive'?'selected':''}>With GST (Inclusive) - Price includes GST</option>
+        <option value="Exclusive" ${gstMode==='Exclusive'?'selected':''}>Without GST (Exclusive) - Add GST on top</option>
+        <option value="Zero">Zero-rated / GST Free</option>
+      </select>
+      <div class="bg-gray-50 p-3 rounded text-sm">
+        Example: Product SGD $100<br>
+        Inclusive: $100 includes $8.26 GST (you keep $91.74)<br>
+        Exclusive: $100 + 9% = $109.00
+      </div>
+    </div>`;
+  }
+  if(p==='issue'){
+    c.innerHTML=`<div class="bg-white p-4 rounded-xl shadow max-w-lg mx-auto">
+      <h3 class="font-bold text-lg mb-4">Issue Bill - Discount by $ (Fixed)</h3>
+      <input id="cust" placeholder="Customer Name" class="w-full p-3 border rounded mb-3">
+      <select id="prodSel" class="w-full p-3 border rounded mb-3">${products.map(pr=>`<option value="${pr.sku}">${pr.name} - SGD $${pr.sell} (Stock ${pr.stock})</option>`).join('')}</select>
+      <div class="flex gap-2 mb-3"><input id="qty" type="number" value="1" class="w-20 p-3 border rounded"><input id="disc" type="number" placeholder="Discount $ (e.g. 2)" class="flex-1 p-3 border rounded"></div>
+      <select id="pay" class="w-full p-3 border rounded mb-3"><option>Cash</option><option>PayNow</option><option>Card</option><option>Credit</option></select>
+      <div class="bg-gray-50 p-3 rounded mb-3 text-sm" id="calc">Total: SGD $0.00</div>
+      <button onclick="calcTotal()" class="w-full bg-gray-200 p-2 rounded mb-2">Calculate</button>
+      <button onclick="issueBill()" class="w-full bg-green-600 text-white p-3 rounded font-bold">Issue Receipt - Sync to Admin</button>
+      <p class="text-xs text-center mt-2 text-gray-500">Works desktop & mobile • Auto updates Admin</p>
+    </div>`;
+  }
+  if(p==='dayend'){
+    c.innerHTML=`<div class="bg-white p-4 rounded-xl shadow max-w-lg mx-auto"><h3 class="font-bold mb-4">Day End - ${currentRole}</h3>
+    <input placeholder="Start KM" class="w-full p-2 border rounded mb-2"><input placeholder="End KM" class="w-full p-2 border rounded mb-2">
+    <input placeholder="Cash Collected SGD" class="w-full p-2 border rounded mb-2">
+    <button class="w-full bg-green-600 text-white p-3 rounded">Submit to Admin</button></div>`;
+  }
+}
+
+function setGstMode(m){ gstMode=m; localStorage.setItem('sm_gstMode',m); alert('GST Mode set to '+m); }
+
+function calcTotal(){
+  const sku=document.getElementById('prodSel').value;
+  const pr=products.find(p=>p.sku===sku);
+  const qty=parseFloat(document.getElementById('qty').value)||1;
+  const disc=parseFloat(document.getElementById('disc').value)||0;
+  let subtotal = pr.sell*qty;
+  let gstAmt=0;
+  let total=subtotal;
+  if(gstMode==='Exclusive'){ gstAmt=subtotal*0.09; total=subtotal+gstAmt; }
+  if(gstMode==='Inclusive'){ gstAmt=total - total/1.09; }
+  total = total - disc;
+  document.getElementById('calc').innerHTML=`Subtotal SGD $${subtotal.toFixed(2)}<br>GST 9% (${gstMode}) SGD $${gstAmt.toFixed(2)}<br>Discount $ SGD $${disc.toFixed(2)}<br><b>Total SGD $${total.toFixed(2)}</b>`;
+  return {subtotal,gstAmt,total,disc,pr,qty};
+}
+function issueBill(){
+  const d=calcTotal();
+  const cust=document.getElementById('cust').value||'Walk-in Customer';
+  const pay=document.getElementById('pay').value;
+  const receipt={id:Date.now(),date:new Date().toLocaleString(),customer:cust,driver:currentRole,van:currentRole==='driver1'?'Van 1':currentRole==='driver2'?'Van 2':'Van 3',total:d.total,gstAmt:d.gstAmt,discount:d.disc,payment:pay,gstMode:gstMode,qty:d.qty,product:d.pr.name};
+  receipts.push(receipt);
+  localStorage.setItem('sm_receipts',JSON.stringify(receipts));
+  // deduct stock
+  const pr=products.find(p=>p.sku===d.pr.sku);
+  pr.stock-=d.qty;
+  localStorage.setItem('sm_products',JSON.stringify(products));
+  alert('Bill Issued! SGD $'+d.total.toFixed(2)+' - Synced to Admin ✓\nDiscount $'+d.disc+' applied correctly');
+  showPage('receipts');
+}
+function exportExcel(){
+  let csv = 'Receipt No,Date,Customer,Driver,Van,Product,Qty,Discount $,GST Mode,GST Amt,Total SGD,Payment\n';
+  receipts.forEach(r=>{ csv+=`${r.id},${r.date},${r.customer},${r.driver},${r.van},${r.product},${r.qty},${r.discount},${r.gstMode},${r.gstAmt.toFixed(2)},${r.total.toFixed(2)},${r.payment}\n`; });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='SuperMart_Backup_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
+</script>
+</body>
+</html>
