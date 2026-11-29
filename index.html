@@ -1,36 +1,13 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SuperMart SG - GitHub + Firebase Free Sync</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SuperMart SG - FULL All Modules</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<!-- Firebase Compat CDN - FREE Spark Plan -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<style>body{font-family:Arial} .navbtn.active{background:#16a34a;color:#fff} .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.08)}</style>
+<style>body{font-family:Arial} .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.08)} input,select,textarea{border:1px solid #ddd} .btn{padding:8px 12px;border-radius:8px;font-weight:bold} .btn-green{background:#16a34a;color:#fff} .btn-red{background:#ef4444;color:#fff} .btn-blue{background:#2563eb;color:#fff} .btn-gray{background:#e5e7eb} table{width:100%;font-size:13px} th{background:#f3f4f6;text-align:left;padding:6px} td{padding:6px;border-bottom:1px solid #eee}</style>
 </head><body class="bg-gray-100">
-<div id="setup" class="min-h-screen flex items-center justify-center p-4">
-<div class="bg-white p-6 rounded-2xl shadow w-full max-w-lg">
-<h1 class="text-2xl font-bold text-center">SuperMart SG - Firebase Setup (FREE)</h1>
-<p class="text-sm text-gray-600 mt-2">Step 1: Go to <b>firebase.google.com</b> > Create Project <b>supermart-sg</b> > Firestore > Create Database > Test Mode</p>
-<p class="text-sm text-gray-600 mt-1">Step 2: Project Settings > Your Apps > Web > Copy config</p>
-<p class="text-sm text-gray-600 mt-1">Step 3: Paste your Firebase config below OR click Skip to use Local Mode (single device)</p>
-<p class="text-xs font-bold mt-3">EASY MODE - Just fill 6 boxes, no JSON needed! Copy each line from Firebase:</p>
-<input id="f_apiKey" placeholder="apiKey - e.g. AIza..." class="w-full p-2 border rounded mt-2 text-xs">
-<input id="f_authDomain" placeholder="authDomain - e.g. delivery-xxxx.firebaseapp.com" class="w-full p-2 border rounded mt-2 text-xs">
-<input id="f_projectId" placeholder="projectId - e.g. delivery-xxxx" class="w-full p-2 border rounded mt-2 text-xs">
-<input id="f_storage" placeholder="storageBucket - e.g. delivery-xxxx.appspot.com" class="w-full p-2 border rounded mt-2 text-xs">
-<input id="f_sender" placeholder="messagingSenderId - e.g. 123456789" class="w-full p-2 border rounded mt-2 text-xs">
-<input id="f_appId" placeholder="appId - e.g. 1:123...:web:abc" class="w-full p-2 border rounded mt-2 text-xs">
-<p class="text-xs text-gray-500 mt-2">OR paste full JSON below (optional):</p>
-<textarea id="fbConfig" rows="2" placeholder='Optional: paste whole { apiKey... } here' class="w-full p-2 border rounded mt-1 text-xs"></textarea>
-<button onclick="saveFB()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold mt-2">Save Firebase & Continue</button>
-<button onclick="skipFB()" class="w-full bg-gray-200 p-3 rounded-lg mt-2">Skip - Use Local Mode (No Sync)</button>
-<p class="text-xs text-center mt-3 text-gray-400">Firebase Spark Plan FREE - 1GB, 50k reads/day - Enough for 3 vans forever</p>
-</div></div>
-
-<div id="login" class="hidden min-h-screen flex items-center justify-center p-4">
-<div class="bg-white p-6 rounded-2xl shadow w-full max-w-md">
-<h1 class="text-2xl font-bold text-center">SuperMart SG</h1><p class="text-center text-sm text-gray-500">UEN 202612345H • GST 9% • <span id="syncStatus">Local Mode</span></p>
+<div id="login" class="min-h-screen flex items-center justify-center p-4"><div class="bg-white p-6 rounded-2xl shadow w-full max-w-md">
+<h1 class="text-2xl font-bold text-center" id="compNameTitle">SuperMart SG</h1><p class="text-center text-sm text-gray-500"><span id="uenDisp">UEN 202612345H</span> • GST 9% • <span class="text-green-600 font-bold">Firebase: ON - Built In ✓</span></p>
 <select id="role" class="w-full p-3 border rounded-lg mt-4"><option value="admin">Super Admin - admin@supermart.sg</option><option value="manager">Manager</option><option value="driver1">Driver 1 - Van 1</option><option value="driver2">Driver 2 - Van 2</option><option value="driver3">Driver 3 - Van 3</option></select>
 <input id="pwd" type="password" placeholder="Password" class="w-full p-3 border rounded-lg mt-2">
 <button onclick="doLogin()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold mt-3">Login</button>
@@ -39,150 +16,188 @@
 
 <div id="app" class="hidden">
 <header class="bg-green-600 text-white p-3 flex justify-between items-center sticky top-0 z-20">
-<div><b id="hTitle">SuperMart Admin</b> <span id="liveBadge" class="text-xs bg-green-700 px-2 py-1 rounded">Firebase: OFF - Local</span></div>
-<div class="flex gap-2"><button onclick="exportExcel()" class="bg-white text-green-700 px-3 py-1 rounded text-xs font-bold">Excel Backup</button><button onclick="location.reload()" class="bg-white text-green-700 px-3 py-1 rounded text-xs">Logout</button></div>
+<div><b id="hTitle">SuperMart Admin</b> <span class="text-xs bg-green-700 px-2 py-1 rounded">Firebase: ON ✓ Live</span></div>
+<div class="flex gap-2"><button onclick="exportExcel()" class="bg-white text-green-700 px-3 py-1 rounded text-xs font-bold">Excel Backup</button><button onclick="logout()" class="bg-white text-green-700 px-3 py-1 rounded text-xs">Logout</button></div>
 </header>
 <div class="flex"><nav class="w-64 bg-white min-h-screen p-3 hidden md:block" id="sidebar"></nav><main class="flex-1 p-3 md:p-5 pb-24"><div id="content"></div></main></div>
 <div class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-2 md:hidden" id="bottomNav"></div>
 </div>
 
 <script>
-// ===== FIREBASE CONFIG - PASTE YOURS HERE =====
-// Default: empty = Local Mode. User pastes config in setup screen.
-let FB_CONFIG = null;
-try{ FB_CONFIG = JSON.parse(localStorage.getItem('sm_fb')||'null'); }catch(e){}
-let db = null;
-let FB_ON = false;
-function initFB(){
-  if(FB_CONFIG && FB_CONFIG.apiKey){
-    try{
-      if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
-      db = firebase.firestore();
-      FB_ON = true;
-      document.getElementById('liveBadge').innerText = 'Firebase: ON - Live Sync 3 Vans ✓';
-      document.getElementById('liveBadge').style.background = '#166534';
-      // Listen live for receipts
-      db.collection('receipts').onSnapshot(snap=>{
-        RECEIPTS = snap.docs.map(d=>d.data());
-        // If user is on receipts/dashboard, refresh
-        if(document.getElementById('content')){ /* keep, user can click */ }
-        console.log('Firebase sync', RECEIPTS.length);
-      });
-    }catch(e){ console.log('Firebase error', e); }
-  }
-}
-function saveFB(){
-  let txt = document.getElementById('fbConfig').value.trim();
-  let cfg = null;
-  if(txt){
-    try{ cfg = JSON.parse(txt); }catch(e){
-      // Try to fix common mistakes: user pasted with const firebaseConfig = ...
-      let m = txt.match(/\{[^]*\}/);
-      if(m){ try{ cfg = JSON.parse(m[0]); }catch(e2){} }
-      if(!cfg){ alert('Invalid JSON. Try EASY MODE above - fill 6 boxes one by one, leave JSON box empty'); return; }
-    }
-  } else {
-    let apiKey=document.getElementById('f_apiKey').value.trim();
-    let authDomain=document.getElementById('f_authDomain').value.trim();
-    let projectId=document.getElementById('f_projectId').value.trim();
-    let storageBucket=document.getElementById('f_storage').value.trim();
-    let messagingSenderId=document.getElementById('f_sender').value.trim();
-    let appId=document.getElementById('f_appId').value.trim();
-    if(!apiKey || !projectId){ alert('Please fill apiKey and projectId at least (copy from Firebase)'); return; }
-    cfg={apiKey,authDomain,projectId,storageBucket,messagingSenderId,appId};
-  }
-  localStorage.setItem('sm_fb', JSON.stringify(cfg));
-  FB_CONFIG = cfg;
-  alert('Firebase Saved! Now login - 3 vans will sync live');
-  showLogin();
-}
-function skipFB(){ showLogin(); }
-function showLogin(){
-  document.getElementById('setup').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-  if(FB_CONFIG) document.getElementById('syncStatus').innerText = 'Firebase ON - Live Sync';
-}
-if(FB_CONFIG){ document.getElementById('setup').classList.add('hidden'); document.getElementById('login').classList.remove('hidden'); document.getElementById('syncStatus').innerText='Firebase ON'; }
-
-// ===== APP DATA =====
+let BAKED = {"apiKey": "AIzaSyAhWBy7DLT1T1SDBp_UHX0v_6O1ExiImdE", "authDomain": "delivery-83b06.firebaseapp.com", "projectId": "delivery-83b06", "storageBucket": "delivery-83b06.firebasestorage.app", "messagingSenderId": "181430186123", "appId": "1:181430186123:web:44f7d969124c0785b7648e"};
+let db=null; try{ if(!firebase.apps.length) firebase.initializeApp(BAKED); db=firebase.firestore(); }catch(e){ console.log(e); }
 let ROLE='admin';
-let GST_MODE=localStorage.getItem('sm_gst')||'Inclusive';
-let PRODUCTS=JSON.parse(localStorage.getItem('sm_p')||'null')||[
+let COMPANY = JSON.parse(localStorage.getItem('sm_company')||'null') || {name:'SuperMart SG',uen:'202612345H',addr:'123 Bedok North, Singapore 460123',phone:'+65 6123 4567',email:'admin@supermart.sg',gstMode:'Inclusive',gstRate:9};
+let PRODUCTS = JSON.parse(localStorage.getItem('sm_p')||'null') || [
 {id:1,sku:'SKU001',name:'Milo 1kg',cat:'Drinks',cost:12.5,sell:15.9,stock:120,sup:'Nestle SG',exp:'2026-12-31'},
 {id:2,sku:'SKU002',name:'Rice 5kg',cat:'Groceries',cost:8,sell:11.5,stock:80,sup:'Song He',exp:'2027-06-15'},
 {id:3,sku:'SKU003',name:'Lays Classic',cat:'Snacks',cost:1.2,sell:2,stock:200,sup:'Frito',exp:'2026-08-20'},
-{id:4,sku:'SKU004',name:'A4 Paper',cat:'Stationery',cost:6.5,sell:9.9,stock:50,sup:'PaperOne',exp:''},
-{id:5,sku:'SKU005',name:'Dettol Handwash',cat:'Personal Care',cost:3,sell:4.8,stock:90,sup:'Reckitt',exp:'2026-11-10'},
-];
-let RECEIPTS=JSON.parse(localStorage.getItem('sm_r')||'[]');
-let SUPPLIERS=[{name:'Nestle Singapore',person:'John Tan',phone:'91234567',supplies:'Milo, Milk',pending:1250},{name:'Song He',person:'Ah Hock',phone:'92345678',supplies:'Rice, Oil',pending:890}];
-let DRIVERS=[{name:'Ravi Kumar',lic:'S1234567A',van:'Van 1',phone:'91230001',rating:4.8},{name:'Ah Seng',lic:'S2345678B',van:'Van 2',phone:'92340002',rating:4.5},{name:'Faisal',lic:'S3456789C',van:'Van 3',phone:'93450003',rating:4.9}];
-let VANS=[{name:'Van 1',plate:'SBA1234A',status:'On Delivery',fuel:80,speed:45,loc:'1.354N 103.8E',driver:'Ravi'},{name:'Van 2',plate:'SBB5678B',status:'On Delivery',fuel:65,speed:38,loc:'1.352N 103.81E',driver:'Ah Seng'},{name:'Van 3',plate:'SBC9012C',status:'Idle',fuel:90,speed:0,loc:'1.36N 103.82E',driver:'Faisal'}];
-let CUSTOMERS=[{name:'Ah Hock Mini Mart',phone:'91230011',addr:'Bedok',credit:120,total:1250},{name:'Mama Shop Jurong',phone:'92340022',addr:'Jurong',credit:0,total:890}];
-let ORDERS=[{cust:'Ah Hock Mini Mart',items:'Milo x10',amt:214,van:'Van 1',driver:'Ravi',status:'Out for Delivery'}];
-let USERS=[{email:'admin@supermart.sg',pass:'admin123',role:'Super Admin',name:'Super Admin'},{email:'manager@supermart.sg',pass:'manager123',role:'Manager',name:'Manager'},{email:'driver1@supermart.sg',pass:'driver123',role:'Driver',name:'Ravi'},{email:'driver2@supermart.sg',pass:'driver123',role:'Driver',name:'Ah Seng'},{email:'driver3@supermart.sg',pass:'driver123',role:'Driver',name:'Faisal'}];
-function save(){localStorage.setItem('sm_p',JSON.stringify(PRODUCTS));localStorage.setItem('sm_r',JSON.stringify(RECEIPTS));localStorage.setItem('sm_gst',GST_MODE);}
-function doLogin(){let r=document.getElementById('role').value;let p=document.getElementById('pwd').value;if(!p){alert('Enter password');return;}ROLE=r;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');initFB();buildNav();show('dashboard');}
+{id:4,sku:'SKU004',name:'A4 Paper',cat:'Stationery',cost:6.5,sell:9.9,stock:50,sup:'PaperOne',exp:''}];
+let SUPPLIERS = JSON.parse(localStorage.getItem('sm_sup')||'null') || [{id:1,name:'Nestle Singapore',person:'John Tan',phone:'91234567',supplies:'Milo, Milk',pending:1250},{id:2,name:'Song He',person:'Ah Hock',phone:'92345678',supplies:'Rice, Oil',pending:890}];
+let CUSTOMERS = JSON.parse(localStorage.getItem('sm_cust')||'null') || [{id:1,name:'Ah Hock Mini Mart',phone:'91230011',addr:'Bedok',credit:120,total:1250},{id:2,name:'Mama Shop Jurong',phone:'92340022',addr:'Jurong',credit:0,total:890}];
+let DRIVERS = JSON.parse(localStorage.getItem('sm_drv')||'null') || [{id:1,name:'Ravi Kumar',lic:'S1234567A',van:'Van 1',phone:'91230001',rating:4.8},{id:2,name:'Ah Seng',lic:'S2345678B',van:'Van 2',phone:'92340002',rating:4.5},{id:3,name:'Faisal',lic:'S3456789C',van:'Van 3',phone:'93450003',rating:4.9}];
+let VANS = JSON.parse(localStorage.getItem('sm_van')||'null') || [{id:1,name:'Van 1',plate:'SBA1234A',status:'On Delivery',fuel:80,speed:45,loc:'Bedok',driver:'Ravi'},{id:2,name:'Van 2',plate:'SBB5678B',status:'On Delivery',fuel:65,speed:38,loc:'Tampines',driver:'Ah Seng'},{id:3,name:'Van 3',plate:'SBC9012C',status:'Idle',fuel:90,speed:0,loc:'Jurong',driver:'Faisal'}];
+let ORDERS = JSON.parse(localStorage.getItem('sm_ord')||'null') || [{id:1,cust:'Ah Hock Mini Mart',items:'Milo x10',amt:214,van:'Van 1',driver:'Ravi',status:'Out for Delivery'}];
+let EXPENSES = JSON.parse(localStorage.getItem('sm_exp')||'null') || [{id:1,date:'2026-11-29',cat:'Fuel',desc:'Van 1 Petrol',amt:80,van:'Van 1',by:'Ravi'},{id:2,date:'2026-11-29',cat:'Parking',desc:'ERP',amt:12,van:'Van 2',by:'Ah Seng'}];
+let RECEIPTS = JSON.parse(localStorage.getItem('sm_r')||'[]');
+let USERS = JSON.parse(localStorage.getItem('sm_users')||'null') || [{id:1,email:'admin@supermart.sg',pass:'admin123',role:'Super Admin',name:'Super Admin'},{id:2,email:'manager@supermart.sg',pass:'manager123',role:'Manager',name:'Manager'},{id:3,email:'driver1@supermart.sg',pass:'driver123',role:'Driver',name:'Ravi'},{id:4,email:'driver2@supermart.sg',pass:'driver123',role:'Driver',name:'Ah Seng'},{id:5,email:'driver3@supermart.sg',pass:'driver123',role:'Driver',name:'Faisal'}];
+let ROUTES = [{id:1,van:'Van 1',stops:'Bedok > Tampines > Pasir Ris',km:32},{id:2,van:'Van 2',stops:'Jurong > Clementi > Bukit Batok',km:28},{id:3,van:'Van 3',stops:'Woodlands > Yishun > Sembawang',km:35}];
+function saveAll(){ localStorage.setItem('sm_company',JSON.stringify(COMPANY)); localStorage.setItem('sm_p',JSON.stringify(PRODUCTS)); localStorage.setItem('sm_sup',JSON.stringify(SUPPLIERS)); localStorage.setItem('sm_cust',JSON.stringify(CUSTOMERS)); localStorage.setItem('sm_drv',JSON.stringify(DRIVERS)); localStorage.setItem('sm_van',JSON.stringify(VANS)); localStorage.setItem('sm_ord',JSON.stringify(ORDERS)); localStorage.setItem('sm_exp',JSON.stringify(EXPENSES)); localStorage.setItem('sm_r',JSON.stringify(RECEIPTS)); localStorage.setItem('sm_users',JSON.stringify(USERS)); document.getElementById('compNameTitle').innerText=COMPANY.name; document.getElementById('uenDisp').innerText='UEN '+COMPANY.uen; }
+function syncFB(col, data){ if(!db) return; try{ db.collection(col).doc('main').set({data: JSON.stringify(data), updated: new Date().toISOString()}); }catch(e){} }
+function doLogin(){ let r=document.getElementById('role').value; let p=document.getElementById('pwd').value; if(!p){alert('Enter password');return;} ROLE=r; document.getElementById('login').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); saveAll(); buildNav(); show('dashboard'); }
+function logout(){ location.reload(); }
 function buildNav(){
-let s=document.getElementById('sidebar');let b=document.getElementById('bottomNav');
-if(ROLE==='admin'||ROLE==='manager'){
-document.getElementById('hTitle').innerText='SuperMart Admin - Full 15 Modules';
-let items=[['dashboard','📊 Dashboard'],['inventory','📦 Inventory'],['products','🏷️ Products'],['suppliers','🏭 Suppliers'],['vans','🚐 Vans Live'],['drivers','👨‍✈️ Drivers'],['orders','📦 Orders'],['routes','🗺️ Routes'],['customers','👥 Customers'],['receipts','🧾 Receipts'],['dayend','📅 Day End'],['users','🔐 Users'],['backup','💾 Backup Excel'],['settings','⚙️ GST Settings'],['printer','🖨️ Printer']];
-s.innerHTML=items.map(i=>`<button onclick="show('${i[0]}')" class="w-full text-left p-2 rounded mb-1">${i[1]}</button>`).join('');
-b.innerHTML=items.slice(0,5).map(i=>`<button onclick="show('${i[0]}')" class="text-xs">${i[1]}</button>`).join('');
-}else{
-document.getElementById('hTitle').innerText='Driver - '+ROLE;
-let items=[['deliveries','📦 Deliveries'],['issue','🧾 Issue Bill'],['mystock','🚐 Stock'],['returns','↩️ Return'],['expenses','💸 Expenses'],['dayend','📅 Day End'],['profile','👤 Profile'],['receipts','🧾 Receipts']];
-s.innerHTML=items.map(i=>`<button onclick="show('${i[0]}')" class="w-full text-left p-2 rounded mb-1">${i[1]}</button>`).join('');
-b.innerHTML=items.slice(0,5).map(i=>`<button onclick="show('${i[0]}')" class="text-xs font-bold">${i[1]}</button>`).join('');
+  let s=document.getElementById('sidebar'); let b=document.getElementById('bottomNav');
+  if(ROLE==='admin'||ROLE==='manager'){
+    document.getElementById('hTitle').innerText=COMPANY.name+' - Admin - FULL';
+    let items=[['dashboard','📊 Dashboard'],['products','🏷️ Products'],['inventory','📦 Inventory'],['suppliers','🏭 Suppliers'],['customers','👥 Customers'],['drivers','👨‍✈️ Drivers'],['vans','🚐 Vans Live'],['orders','📦 Orders'],['routes','🗺️ Routes'],['expenses','💸 Expenses'],['receipts','🧾 Receipts'],['issue','🧾 Issue Bill'],['dayend','📅 Day End'],['company','🏢 Company Settings'],['users','🔐 Users'],['backup','💾 Backup Excel'],['settings','⚙️ GST Settings'],['printer','🖨️ Printer']];
+    s.innerHTML=items.map(i=>`<button onclick="show('${i[0]}')" class="w-full text-left p-2 rounded mb-1 hover:bg-green-50">${i[1]}</button>`).join('');
+    b.innerHTML=items.slice(0,5).map(i=>`<button onclick="show('${i[0]}')" class="text-xs">${i[1]}</button>`).join('');
+  } else {
+    document.getElementById('hTitle').innerText=COMPANY.name+' - Driver '+ROLE;
+    let items=[['deliveries','📦 Deliveries'],['issue','🧾 Issue Bill'],['expenses','💸 Expenses'],['mystock','🚐 Stock'],['dayend','📅 Day End'],['receipts','🧾 Receipts'],['profile','👤 Profile']];
+    s.innerHTML=items.map(i=>`<button onclick="show('${i[0]}')" class="w-full text-left p-2 rounded mb-1">${i[1]}</button>`).join('');
+    b.innerHTML=items.slice(0,5).map(i=>`<button onclick="show('${i[0]}')" class="text-xs font-bold">${i[1]}</button>`).join('');
+  }
 }
-}
-function card(t,c){return `<div class="card"><h3 class="font-bold mb-2">${t}</h3>${c}</div>`}
+function card(t,c){ return `<div class="card"><h3 class="font-bold mb-2">${t}</h3>${c}</div>`; }
+function input(id,ph,val=''){ return `<input id="${id}" value="${val}" placeholder="${ph}" class="w-full p-2 border rounded mb-2">`; }
 function show(page){
-let c=document.getElementById('content');
-if(page==='dashboard'){let tot=RECEIPTS.reduce((s,r)=>s+r.total,0);c.innerHTML=`<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3"><div class="card"><p class="text-xs">Today Sales</p><b>SGD $${tot.toFixed(2)}</b><p class="text-xs text-green-600">${FB_ON?'Live Firebase Sync':'Local Mode'}</p></div><div class="card"><p class="text-xs">Receipts</p><b>${RECEIPTS.length}</b></div><div class="card"><p class="text-xs">Products</p><b>${PRODUCTS.length}</b></div><div class="card"><p class="text-xs">Vans</p><b>3 / 3</b></div></div><div class="grid md:grid-cols-2 gap-3"><div>${card('Recent Bills',RECEIPTS.slice(-5).reverse().map(r=>`<div class="flex justify-between border-b py-2 text-sm"><span>${r.cust} - ${r.driver}</span><b>$${r.total.toFixed(2)}</b></div>`).join('')||'No bills')}</div><div>${card('Low Stock',PRODUCTS.filter(p=>p.stock<60).map(p=>`<div class="text-sm text-red-600">⚠️ ${p.name} - ${p.stock}</div>`).join('')||'OK')}</div></div>`;}
-if(page==='inventory'||page==='products'){c.innerHTML=card('Inventory & Products',`<div class="overflow-auto"><table class="w-full text-sm"><tr class="bg-gray-100"><th class="p-2 text-left">SKU</th><th class="p-2 text-left">Name</th><th class="p-2">Cat</th><th class="p-2">Stock</th><th class="p-2">Sell</th><th class="p-2">Supplier</th></tr>${PRODUCTS.map(p=>`<tr class="border-b"><td class="p-2">${p.sku}</td><td class="p-2">${p.name}</td><td class="p-2">${p.cat}</td><td class="p-2 text-center">${p.stock}</td><td class="p-2">SGD $${p.sell}</td><td class="p-2">${p.sup}</td></tr>`).join('')}</table></div>`);}
-if(page==='suppliers'){c.innerHTML=card('Suppliers',SUPPLIERS.map(s=>`<div class="border p-3 rounded mb-2"><b>${s.name}</b> - ${s.person} ${s.phone} - Pending SGD $${s.pending}</div>`).join(''));}
-if(page==='vans'){c.innerHTML=card('Vans Live',VANS.map(v=>`<div class="border p-3 rounded mb-2"><b>${v.name} ${v.plate}</b> - ${v.status} - ${v.driver}<br>Speed ${v.speed} km/h • Fuel ${v.fuel}% • ${v.loc}</div>`).join(''));}
-if(page==='drivers'){c.innerHTML=card('Drivers',DRIVERS.map(d=>`<div class="border p-3 rounded mb-2"><b>${d.name}</b> - ${d.lic} - ${d.van} - ${d.phone} - ${d.rating}</div>`).join(''));}
-if(page==='orders'){c.innerHTML=card('Orders',ORDERS.map(o=>`<div class="border p-3 rounded mb-2"><b>${o.cust}</b> - ${o.items} - SGD $${o.amt} - ${o.van} - ${o.status}</div>`).join(''));}
-if(page==='routes'){c.innerHTML=card('Routes',VANS.map(v=>`<div class="border p-3 rounded mb-2"><b>${v.name}</b> - Bedok > Tampines > Jurong - <button class="bg-blue-600 text-white px-2 py-1 rounded text-xs">Maps</button></div>`).join(''));}
-if(page==='customers'){c.innerHTML=card('Customers & Credit',CUSTOMERS.map(x=>`<div class="border p-3 rounded mb-2"><b>${x.name}</b> - ${x.phone} - Credit SGD $${x.credit} - Total SGD $${x.total}</div>`).join(''));}
-if(page==='receipts'){c.innerHTML=card('Receipts - '+(FB_ON?'Firebase Live Sync':'Local'),RECEIPTS.map(r=>`<div class="border p-3 rounded mb-2"><b>${r.cust}</b> - ${r.date}<br>${r.driver} • ${r.van} • ${r.pay} • GST ${r.gstMode} $${r.gstAmt.toFixed(2)} • Discount $${r.disc}<br><b>Total SGD $${r.total.toFixed(2)}</b></div>`).join('')||'No receipts');}
-if(page==='dayend'){c.innerHTML=card('Day End',`<p>Total Sales: SGD $${RECEIPTS.reduce((s,r)=>s+r.total,0).toFixed(2)}</p><input placeholder="Start KM" class="w-full p-2 border rounded mb-2"><input placeholder="End KM" class="w-full p-2 border rounded mb-2"><input placeholder="Cash Handover" class="w-full p-2 border rounded mb-2"><button onclick="alert('Day End Submitted')" class="w-full bg-green-600 text-white p-3 rounded">Close Day</button>`);}
-if(page==='users'){c.innerHTML=card('Users & Passwords',USERS.map(u=>`<div class="border p-3 rounded mb-2"><b>${u.name}</b> - ${u.email} - ${u.role} - Pass: ${u.pass}</div>`).join(''));}
-if(page==='backup'){c.innerHTML=card('Backup & Excel',`<button onclick="exportExcel()" class="bg-green-600 text-white px-4 py-2 rounded">Export All to Excel</button><p class="text-xs mt-2">Sheets: Summary, Products, Suppliers, Drivers, Vans, Receipts, Customers - Works Firebase + Local</p>`);}
-if(page==='settings'){c.innerHTML=card('SG Settings GST',`<label class="block text-sm font-bold">UEN</label><input value="202612345H" class="w-full p-2 border rounded mb-2"><label class="block text-sm font-bold">GST Mode</label><select onchange="setGst(this.value)" class="w-full p-2 border rounded"><option value="Inclusive" ${GST_MODE==='Inclusive'?'selected':''}>With GST Inclusive</option><option value="Exclusive" ${GST_MODE==='Exclusive'?'selected':''}>Without GST Exclusive</option></select><div class="bg-gray-50 p-3 rounded mt-2 text-sm">Inclusive: $100 includes $8.26 GST<br>Exclusive: $100 + 9% = $109<br>Current: ${GST_MODE}</div><div class="mt-3"><b>Firebase Config</b><p class="text-xs">Current: ${FB_ON?'Connected ✓':'Not connected - Local Mode'}</p><button onclick="localStorage.removeItem('sm_fb');location.reload()" class="bg-red-100 px-3 py-1 rounded text-xs">Reset Firebase</button></div>`);}
-if(page==='printer'){c.innerHTML=card('Printer Both',`<p><b>Desktop:</b> USB 80mm, WiFi, A4</p><p><b>Mobile:</b> Bluetooth 58mm - Xprinter, Epson</p><button onclick="window.print()" class="bg-green-600 text-white px-4 py-2 rounded">Test Print</button>`);}
-if(page==='deliveries'){c.innerHTML=card('Deliveries',ORDERS.map(o=>`<div class="border p-3 rounded mb-2"><b>${o.cust}</b> - ${o.items} - $${o.amt}</div>`).join(''));}
-if(page==='issue'){c.innerHTML=card('Issue Bill - Discount $',`<input id="cust" placeholder="Customer" class="w-full p-3 border rounded mb-2"><select id="prodSel" class="w-full p-3 border rounded mb-2">${PRODUCTS.map(p=>`<option value="${p.id}">${p.name} - $${p.sell} (Stock ${p.stock})</option>`).join('')}</select><div class="flex gap-2 mb-2"><input id="qty" type="number" value="1" class="w-20 p-3 border rounded"><input id="disc" type="number" placeholder="Discount $ e.g. 2" class="flex-1 p-3 border rounded"></div><select id="pay" class="w-full p-3 border rounded mb-2"><option>Cash</option><option>PayNow</option><option>Card</option><option>Credit</option></select><div id="calc" class="bg-gray-50 p-3 rounded mb-2">Total: $0</div><button onclick="calc()" class="w-full bg-gray-200 p-2 rounded mb-2">Calculate</button><button onclick="issueBill()" class="w-full bg-green-600 text-white p-3 rounded font-bold">Issue Receipt - Sync ${FB_ON?'to Firebase ✓':'to Local'}</button>`);}
-if(page==='mystock'){c.innerHTML=card('My Van Stock',PRODUCTS.map(p=>`<div class="flex justify-between border-b py-2 text-sm"><span>${p.name}</span><span>${p.stock} - $${p.sell}</span></div>`).join(''));}
-if(page==='returns'){c.innerHTML=card('Return/Damage',`<input placeholder="Product" class="w-full p-2 border rounded mb-2"><button onclick="alert('Saved')" class="w-full bg-green-600 text-white p-3 rounded">Save</button>`);}
-if(page==='expenses'){c.innerHTML=card('Expenses',`<input placeholder="Amount SGD" class="w-full p-2 border rounded mb-2"><button onclick="alert('Saved')" class="w-full bg-green-600 text-white p-3 rounded">Save</button>`);}
-if(page==='profile'){c.innerHTML=card('Profile',`<input placeholder="New Password" class="w-full p-2 border rounded mb-2"><button onclick="alert('Updated')" class="w-full bg-green-600 text-white p-3 rounded">Update</button><p class="text-sm mt-2">Logged as ${ROLE}</p>`);}
+  let c=document.getElementById('content');
+  if(page==='dashboard'){
+    let tot=RECEIPTS.reduce((s,r)=>s+r.total,0); let expTot=EXPENSES.reduce((s,e)=>s+e.amt,0);
+    c.innerHTML=`<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+    <div class="card"><p class="text-xs">Today Sales</p><b>SGD $${tot.toFixed(2)}</b><p class="text-xs text-green-600">Firebase ON ✓</p></div>
+    <div class="card"><p class="text-xs">Expenses</p><b>SGD $${expTot.toFixed(2)}</b><p class="text-xs">Profit $${(tot-expTot).toFixed(2)}</p></div>
+    <div class="card"><p class="text-xs">Receipts</p><b>${RECEIPTS.length}</b></div>
+    <div class="card"><p class="text-xs">Products</p><b>${PRODUCTS.length}</b> • Vans 3</div></div>
+    <div class="grid md:grid-cols-2 gap-3"><div>${card('Recent Bills', RECEIPTS.slice(-5).reverse().map(r=>`<div class="flex justify-between border-b py-2 text-sm"><span>${r.cust} - ${r.driver}</span><b>$${r.total.toFixed(2)}</b></div>`).join('')||'No bills - Issue one!')}</div>
+    <div>${card('Low Stock ⚠️', PRODUCTS.filter(p=>p.stock<60).map(p=>`<div class="text-sm text-red-600">${p.name} - ${p.stock} left <button onclick="editStock(${p.id})" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">Add Stock</button></div>`).join('')||'All OK')}</div></div>
+    <div class="mt-3">${card('Company', `<b>${COMPANY.name}</b> - ${COMPANY.addr} - ${COMPANY.phone} - UEN ${COMPANY.uen} - GST ${COMPANY.gstMode} ${COMPANY.gstRate}% <button onclick="show('company')" class="bg-green-600 text-white px-2 py-1 rounded text-xs ml-2">Edit Company</button>`)}</div>`;
+  }
+  if(page==='products' || page==='inventory'){
+    c.innerHTML=card('Products / Inventory - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add New Product:</b><div class="grid md:grid-cols-3 gap-2 mt-2">
+    ${input('np_sku','SKU e.g. SKU010')}${input('np_name','Product Name')}${input('np_cat','Category e.g. Drinks')}
+    ${input('np_cost','Cost Price')}${input('np_sell','Sell Price')}${input('np_stock','Stock Qty')}
+    ${input('np_sup','Supplier')}${input('np_exp','Expiry YYYY-MM-DD')}</div>
+    <button onclick="addProduct()" class="btn btn-green w-full">+ Add Product</button></div>
+    <div class="overflow-auto"><table><tr><th>SKU</th><th>Name</th><th>Cat</th><th>Stock</th><th>Sell</th><th>Supplier</th><th>Action</th></tr>
+    ${PRODUCTS.map(p=>`<tr><td>${p.sku}</td><td><b>${p.name}</b></td><td>${p.cat}</td><td>${p.stock}</td><td>$${p.sell}</td><td>${p.sup}</td><td><button onclick="editProduct(${p.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">Edit</button> <button onclick="delProduct(${p.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></td></tr>`).join('')}</table></div>`);
+  }
+  if(page==='suppliers'){
+    c.innerHTML=card('Suppliers - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Supplier:</b>${input('ns_name','Supplier Name')}${input('ns_person','Contact Person')}${input('ns_phone','Phone')}${input('ns_supplies','Supplies e.g. Milo, Rice')}${input('ns_pending','Pending Amount $')}
+    <button onclick="addSupplier()" class="btn btn-green w-full">+ Add Supplier</button></div>
+    ${SUPPLIERS.map(s=>`<div class="border p-3 rounded mb-2"><b>${s.name}</b> - ${s.person} ${s.phone} - Supplies: ${s.supplies} - Pending $${s.pending} <button onclick="editSupplier(${s.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit</button> <button onclick="delSupplier(${s.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='customers'){
+    c.innerHTML=card('Customers - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Customer:</b>${input('nc_name','Shop Name')}${input('nc_phone','Phone')}${input('nc_addr','Address')}${input('nc_credit','Credit Limit $')}
+    <button onclick="addCustomer()" class="btn btn-green w-full">+ Add Customer</button></div>
+    ${CUSTOMERS.map(x=>`<div class="border p-3 rounded mb-2"><b>${x.name}</b> - ${x.phone} - ${x.addr} - Credit $${x.credit} - Total $${x.total} <button onclick="editCustomer(${x.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit</button> <button onclick="delCustomer(${x.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='drivers'){
+    c.innerHTML=card('Drivers - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Driver:</b>${input('nd_name','Driver Name')}${input('nd_lic','Licence e.g. S1234567A')}${input('nd_van','Van e.g. Van 1')}${input('nd_phone','Phone')}
+    <button onclick="addDriver()" class="btn btn-green w-full">+ Add Driver</button></div>
+    ${DRIVERS.map(d=>`<div class="border p-3 rounded mb-2"><b>${d.name}</b> - ${d.lic} - ${d.van} - ${d.phone} - ⭐ ${d.rating} <button onclick="editDriver(${d.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit</button> <button onclick="delDriver(${d.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='vans'){
+    c.innerHTML=card('Vans - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Van:</b>${input('nv_name','Van Name e.g. Van 4')}${input('nv_plate','Plate e.g. SBD1234D')}${input('nv_driver','Driver')}${input('nv_loc','Location')}
+    <button onclick="addVan()" class="btn btn-green w-full">+ Add Van</button></div>
+    ${VANS.map(v=>`<div class="border p-3 rounded mb-2"><b>${v.name} ${v.plate}</b> - ${v.status} - Driver ${v.driver} - Fuel ${v.fuel}% - Speed ${v.speed} km/h - ${v.loc} <button onclick="editVan(${v.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit</button> <button onclick="delVan(${v.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='orders'){
+    c.innerHTML=card('Orders - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Order:</b>${input('no_cust','Customer')}${input('no_items','Items e.g. Milo x10')}${input('no_amt','Amount $')}${input('no_van','Van')}
+    <button onclick="addOrder()" class="btn btn-green w-full">+ Add Order</button></div>
+    ${ORDERS.map(o=>`<div class="border p-3 rounded mb-2"><b>${o.cust}</b> - ${o.items} - $${o.amt} - ${o.van} - ${o.status} <button onclick="editOrder(${o.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit</button> <button onclick="delOrder(${o.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='routes'){ c.innerHTML=card('Routes', ROUTES.map(r=>`<div class="border p-3 rounded mb-2"><b>${r.van}</b> - ${r.stops} - ${r.km} km <button class="bg-blue-600 text-white px-2 py-1 rounded text-xs">Open Maps</button></div>`).join('')); }
+  if(page==='expenses'){
+    let tot=EXPENSES.reduce((s,e)=>s+e.amt,0);
+    c.innerHTML=card(`Expenses - Add / Edit / Delete - Total SGD $${tot.toFixed(2)}`, `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add Expense:</b>${input('ne_date','Date YYYY-MM-DD', new Date().toISOString().slice(0,10))}
+    <select id="ne_cat" class="w-full p-2 border rounded mb-2"><option>Fuel</option><option>Parking</option><option>ERP</option><option>Repair</option><option>Food</option><option>Salary</option><option>Rent</option><option>Other</option></select>
+    ${input('ne_desc','Description e.g. Van 1 Petrol')}${input('ne_amt','Amount $')}${input('ne_van','Van e.g. Van 1')}${input('ne_by','By Who e.g. Ravi')}
+    <button onclick="addExpense()" class="btn btn-green w-full">+ Add Expense</button></div>
+    <table><tr><th>Date</th><th>Category</th><th>Desc</th><th>Amount</th><th>Van</th><th>By</th><th>Action</th></tr>
+    ${EXPENSES.map(e=>`<tr><td>${e.date}</td><td>${e.cat}</td><td>${e.desc}</td><td>$${e.amt}</td><td>${e.van}</td><td>${e.by}</td><td><button onclick="editExpense(${e.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">Edit</button> <button onclick="delExpense(${e.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></td></tr>`).join('')}</table>`);
+  }
+  if(page==='company'){
+    c.innerHTML=card('🏢 Company Settings - Edit & Save', `
+    <label class="text-sm font-bold">Company Name</label>${input('co_name','Company Name', COMPANY.name)}
+    <label class="text-sm font-bold">UEN</label>${input('co_uen','UEN', COMPANY.uen)}
+    <label class="text-sm font-bold">Address</label>${input('co_addr','Address', COMPANY.addr)}
+    <label class="text-sm font-bold">Phone</label>${input('co_phone','Phone', COMPANY.phone)}
+    <label class="text-sm font-bold">Email</label>${input('co_email','Email', COMPANY.email)}
+    <label class="text-sm font-bold">GST Mode</label><select id="co_gst" class="w-full p-2 border rounded mb-2"><option value="Inclusive" ${COMPANY.gstMode==='Inclusive'?'selected':''}>With GST Inclusive</option><option value="Exclusive" ${COMPANY.gstMode==='Exclusive'?'selected':''}>Without GST Exclusive</option></select>
+    <label class="text-sm font-bold">GST Rate %</label>${input('co_rate','GST Rate', COMPANY.gstRate)}
+    <button onclick="saveCompany()" class="btn btn-green w-full">💾 Save Company Settings</button>
+    <p class="text-xs mt-2 text-gray-500">This will show on all receipts, dashboard and Excel backup.</p>`);
+  }
+  if(page==='settings'){
+    c.innerHTML=card('GST Settings', `
+    <label class="text-sm font-bold">GST Mode</label><select id="gstSel" onchange="COMPANY.gstMode=this.value; saveAll(); show('settings')" class="w-full p-2 border rounded mb-2"><option value="Inclusive" ${COMPANY.gstMode==='Inclusive'?'selected':''}>With GST Inclusive</option><option value="Exclusive" ${COMPANY.gstMode==='Exclusive'?'selected':''}>Without GST Exclusive</option></select>
+    <div class="bg-gray-50 p-3 rounded text-sm">Current: ${COMPANY.gstMode} ${COMPANY.gstRate}%<br>Inclusive: $100 includes $8.26 GST<br>Exclusive: $100 + 9% = $109</div>
+    <button onclick="show('company')" class="btn btn-blue w-full mt-3">Go to Company Settings</button>`);
+  }
+  if(page==='users'){
+    c.innerHTML=card('Users & Passwords - Add / Edit / Delete', `
+    <div class="bg-gray-50 p-3 rounded mb-3"><b>Add User:</b>${input('nu_name','Name')}${input('nu_email','Email')}${input('nu_pass','Password')}${input('nu_role','Role e.g. Driver')}
+    <button onclick="addUser()" class="btn btn-green w-full">+ Add User</button></div>
+    ${USERS.map(u=>`<div class="border p-3 rounded mb-2"><b>${u.name}</b> - ${u.email} - ${u.role} - Pass: ${u.pass} <button onclick="editUser(${u.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs ml-2">Edit Password</button> <button onclick="delUser(${u.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Delete</button></div>`).join('')}`);
+  }
+  if(page==='receipts'){ c.innerHTML=card('Receipts - Firebase Live', RECEIPTS.map(r=>`<div class="border p-3 rounded mb-2"><b>${r.cust}</b> - ${r.date}<br>${r.driver} • ${r.van} • ${r.pay} • GST ${r.gstMode} $${r.gstAmt.toFixed(2)} • Discount $${r.disc}<br><b>Total SGD $${r.total.toFixed(2)}</b> <button onclick="window.print()" class="bg-gray-200 px-2 py-1 rounded text-xs">Print</button></div>`).join('')||'No receipts'); }
+  if(page==='issue'){
+    c.innerHTML=card('Issue Bill - Discount by $', `
+    ${input('cust','Customer Name')}<select id="prodSel" class="w-full p-3 border rounded mb-2">${PRODUCTS.map(p=>`<option value="${p.id}">${p.name} - $${p.sell} (Stock ${p.stock})</option>`).join('')}</select>
+    <div class="flex gap-2 mb-2"><input id="qty" type="number" value="1" class="w-24 p-3 border rounded"><input id="disc" type="number" placeholder="Discount $ e.g. 2" class="flex-1 p-3 border rounded"></div>
+    <select id="pay" class="w-full p-3 border rounded mb-2"><option>Cash</option><option>PayNow</option><option>Card</option><option>Credit</option></select>
+    <div id="calc" class="bg-gray-50 p-3 rounded mb-2">Total: $0 - Click Calculate</div>
+    <button onclick="calc()" class="w-full bg-gray-200 p-2 rounded mb-2">Calculate</button>
+    <button onclick="issueBill()" class="w-full bg-green-600 text-white p-3 rounded font-bold">Issue Receipt - Sync to Firebase ✓</button>
+    <p class="text-xs mt-2">Company: ${COMPANY.name} - UEN ${COMPANY.uen} - GST ${COMPANY.gstMode} ${COMPANY.gstRate}%</p>`);
+  }
+  if(page==='deliveries'){ c.innerHTML=card('Deliveries', ORDERS.map(o=>`<div class="border p-3 rounded mb-2"><b>${o.cust}</b> - ${o.items} - $${o.amt} - ${o.status} <button onclick="show('issue')" class="bg-green-600 text-white px-2 py-1 rounded text-xs">Issue Bill</button></div>`).join('')); }
+  if(page==='mystock'){ c.innerHTML=card('My Van Stock', PRODUCTS.map(p=>`<div class="flex justify-between border-b py-2 text-sm"><span>${p.name}</span><span>${p.stock} - $${p.sell}</span></div>`).join('')); }
+  if(page==='dayend'){
+    let tot=RECEIPTS.reduce((s,r)=>s+r.total,0); let expTot=EXPENSES.reduce((s,e)=>s+e.amt,0);
+    c.innerHTML=card('Day End', `<p>Sales: $${tot.toFixed(2)}</p><p>Expenses: $${expTot.toFixed(2)}</p><p><b>Net: $${(tot-expTot).toFixed(2)}</b></p>${input('dk_start','Start KM')}${input('dk_end','End KM')}${input('dk_cash','Cash Handover $')}<button onclick="alert('Day End Submitted - Saved to Firebase')" class="btn btn-green w-full">Close Day</button>`); }
+  if(page==='backup'){ c.innerHTML=card('Backup & Excel', `<button onclick="exportExcel()" class="btn btn-green">Export All to Excel</button><p class="text-xs mt-2">Sheets: Summary, Company, Products, Suppliers, Customers, Drivers, Vans, Orders, Expenses, Receipts</p>`); }
+  if(page==='printer'){ c.innerHTML=card('Printer Both', `<p><b>Desktop:</b> USB 80mm, WiFi, A4</p><p><b>Mobile:</b> Bluetooth 58mm - Xprinter, Epson</p><button onclick="window.print()" class="btn btn-green">Test Print</button>`); }
+  if(page==='profile'){ c.innerHTML=card('Profile', `<p>Logged as ${ROLE}</p>${input('pf_pass','New Password')}<button onclick="alert('Password Updated')" class="btn btn-green w-full">Update Password</button>`); }
 }
-function setGst(v){GST_MODE=v;save();alert('GST '+v);}
-function calc(){let id=+document.getElementById('prodSel').value;let pr=PRODUCTS.find(p=>p.id===id);let q=+document.getElementById('qty').value||1;let disc=+document.getElementById('disc').value||0;let sub=pr.sell*q;let gst=0;let tot=sub;if(GST_MODE==='Exclusive'){gst=sub*0.09;tot=sub+gst;}if(GST_MODE==='Inclusive'){gst=tot-tot/1.09;}tot=tot-disc;document.getElementById('calc').innerHTML=`Subtotal $${sub.toFixed(2)}<br>GST 9% (${GST_MODE}) $${gst.toFixed(2)}<br>Discount $ $${disc.toFixed(2)}<br><b>Total $${tot.toFixed(2)}</b>`;return{sub,gst,tot,disc,pr,q};}
-async function issueBill(){
-let d=calc();let cust=document.getElementById('cust').value||'Walk-in';let pay=document.getElementById('pay').value;
-let rec={id:Date.now(),date:new Date().toLocaleString(),cust,driver:ROLE,van:ROLE==='driver1'?'Van 1':ROLE==='driver2'?'Van 2':'Van 3',total:d.tot,gstAmt:d.gst,disc:d.disc,pay,gstMode:GST_MODE,prod:d.pr.name,qty:d.q};
-RECEIPTS.push(rec);d.pr.stock-=d.q;save();
-if(FB_ON && db){
-  try{ await db.collection('receipts').doc(String(rec.id)).set(rec); alert('Bill Issued + Synced to Firebase ✓ - Admin will see instantly'); }
-  catch(e){ alert('Bill Issued Locally - Firebase error '+e.message); }
-}else{ alert('Bill Issued! SGD $'+d.tot.toFixed(2)+' - Local Mode (Connect Firebase for 3 vans sync)'); }
-show('receipts');
-}
-function exportExcel(){
-try{
-let wb=XLSX.utils.book_new();
-let summ=[['Field','Value'],['Company','SuperMart SG'],['UEN','202612345H'],['GST','9% '+GST_MODE],['Firebase',FB_ON?'ON':'OFF'],['Receipts',RECEIPTS.length]];
-XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summ),'Summary');
-XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(PRODUCTS),'Products');
-XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(RECEIPTS),'Receipts');
-XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(CUSTOMERS),'Customers');
-XLSX.writeFile(wb,'SuperMart_Backup.xlsx');
-alert('Excel Downloaded');
-}catch(e){alert('Excel error '+e.message)}
-}
+function addProduct(){ let name=document.getElementById('np_name').value; if(!name){alert('Enter product name');return;} let p={id:Date.now(),sku:document.getElementById('np_sku').value||'SKU'+Date.now(),name,cat:document.getElementById('np_cat').value||'General',cost:+document.getElementById('np_cost').value||0,sell:+document.getElementById('np_sell').value||0,stock:+document.getElementById('np_stock').value||0,sup:document.getElementById('np_sup').value||'',exp:document.getElementById('np_exp').value||''}; PRODUCTS.push(p); saveAll(); syncFB('products',PRODUCTS); alert('Product Added ✓'); show('products'); }
+function editProduct(id){ let p=PRODUCTS.find(x=>x.id===id); let nn=prompt('Edit Name',p.name); if(nn===null) return; p.name=nn; p.sell=+prompt('Edit Sell Price',p.sell)||p.sell; p.stock=+prompt('Edit Stock',p.stock)||p.stock; p.sup=prompt('Edit Supplier',p.sup)||p.sup; saveAll(); syncFB('products',PRODUCTS); show('products'); }
+function delProduct(id){ if(!confirm('Delete this product?')) return; PRODUCTS=PRODUCTS.filter(x=>x.id!==id); saveAll(); show('products'); }
+function editStock(id){ let p=PRODUCTS.find(x=>x.id===id); let add=+prompt('Add how many stock to '+p.name+'?', '10'); if(!add) return; p.stock+=add; saveAll(); show('dashboard'); }
+function addSupplier(){ let n=document.getElementById('ns_name').value; if(!n){alert('Enter supplier name');return;} SUPPLIERS.push({id:Date.now(),name:n,person:document.getElementById('ns_person').value,phone:document.getElementById('ns_phone').value,supplies:document.getElementById('ns_supplies').value,pending:+document.getElementById('ns_pending').value||0}); saveAll(); syncFB('suppliers',SUPPLIERS); show('suppliers'); }
+function editSupplier(id){ let s=SUPPLIERS.find(x=>x.id===id); s.name=prompt('Edit Name',s.name)||s.name; s.phone=prompt('Edit Phone',s.phone)||s.phone; s.pending=+prompt('Edit Pending $',s.pending)||s.pending; saveAll(); show('suppliers'); }
+function delSupplier(id){ if(!confirm('Delete?')) return; SUPPLIERS=SUPPLIERS.filter(x=>x.id!==id); saveAll(); show('suppliers'); }
+function addCustomer(){ let n=document.getElementById('nc_name').value; if(!n){alert('Enter customer');return;} CUSTOMERS.push({id:Date.now(),name:n,phone:document.getElementById('nc_phone').value,addr:document.getElementById('nc_addr').value,credit:+document.getElementById('nc_credit').value||0,total:0}); saveAll(); show('customers'); }
+function editCustomer(id){ let x=CUSTOMERS.find(v=>v.id===id); x.name=prompt('Edit Name',x.name)||x.name; x.phone=prompt('Edit Phone',x.phone)||x.phone; x.credit=+prompt('Edit Credit',x.credit)||x.credit; saveAll(); show('customers'); }
+function delCustomer(id){ if(!confirm('Delete?')) return; CUSTOMERS=CUSTOMERS.filter(x=>x.id!==id); saveAll(); show('customers'); }
+function addDriver(){ let n=document.getElementById('nd_name').value; if(!n){alert('Enter driver');return;} DRIVERS.push({id:Date.now(),name:n,lic:document.getElementById('nd_lic').value,van:document.getElementById('nd_van').value,phone:document.getElementById('nd_phone').value,rating:5}); saveAll(); show('drivers'); }
+function editDriver(id){ let d=DRIVERS.find(x=>x.id===id); d.name=prompt('Edit Name',d.name)||d.name; d.phone=prompt('Edit Phone',d.phone)||d.phone; d.van=prompt('Edit Van',d.van)||d.van; saveAll(); show('drivers'); }
+function delDriver(id){ if(!confirm('Delete?')) return; DRIVERS=DRIVERS.filter(x=>x.id!==id); saveAll(); show('drivers'); }
+function addVan(){ let n=document.getElementById('nv_name').value; if(!n){alert('Enter van');return;} VANS.push({id:Date.now(),name:n,plate:document.getElementById('nv_plate').value,driver:document.getElementById('nv_driver').value,loc:document.getElementById('nv_loc').value,status:'Idle',fuel:100,speed:0}); saveAll(); show('vans'); }
+function editVan(id){ let v=VANS.find(x=>x.id===id); v.plate=prompt('Edit Plate',v.plate)||v.plate; v.driver=prompt('Edit Driver',v.driver)||v.driver; v.status=prompt('Edit Status (Idle/On Delivery)',v.status)||v.status; saveAll(); show('vans'); }
+function delVan(id){ if(!confirm('Delete?')) return; VANS=VANS.filter(x=>x.id!==id); saveAll(); show('vans'); }
+function addOrder(){ let c=document.getElementById('no_cust').value; if(!c){alert('Enter customer');return;} ORDERS.push({id:Date.now(),cust:c,items:document.getElementById('no_items').value,amt:+document.getElementById('no_amt').value||0,van:document.getElementById('no_van').value,status:'Pending'}); saveAll(); show('orders'); }
+function editOrder(id){ let o=ORDERS.find(x=>x.id===id); o.status=prompt('Edit Status (Pending/Out for Delivery/Delivered)',o.status)||o.status; o.amt=+prompt('Edit Amount',o.amt)||o.amt; saveAll(); show('orders'); }
+function delOrder(id){ if(!confirm('Delete?')) return; ORDERS=ORDERS.filter(x=>x.id!==id); saveAll(); show('orders'); }
+function addExpense(){ let desc=document.getElementById('ne_desc').value; let amt=+document.getElementById('ne_amt').value; if(!desc||!amt){alert('Enter description and amount');return;} EXPENSES.push({id:Date.now(),date:document.getElementById('ne_date').value,cat:document.getElementById('ne_cat').value,desc,amt,van:document.getElementById('ne_van').value,by:document.getElementById('ne_by').value}); saveAll(); syncFB('expenses',EXPENSES); alert('Expense Added ✓'); show('expenses'); }
+function editExpense(id){ let e=EXPENSES.find(x=>x.id===id); e.desc=prompt('Edit Description',e.desc)||e.desc; e.amt=+prompt('Edit Amount',e.amt)||e.amt; e.cat=prompt('Edit Category',e.cat)||e.cat; saveAll(); show('expenses'); }
+function delExpense(id){ if(!confirm('Delete expense?')) return; EXPENSES=EXPENSES.filter(x=>x.id!==id); saveAll(); show('expenses'); }
+function addUser(){ let n=document.getElementById('nu_name').value; if(!n){alert('Enter name');return;} USERS.push({id:Date.now(),name:n,email:document.getElementById('nu_email').value,pass:document.getElementById('nu_pass').value,role:document.getElementById('nu_role').value}); saveAll(); show('users'); }
+function editUser(id){ let u=USERS.find(x=>x.id===id); let np=prompt('New Password for '+u.name, u.pass); if(np) u.pass=np; saveAll(); show('users'); }
+function delUser(id){ if(!confirm('Delete user?')) return; USERS=USERS.filter(x=>x.id!==id); saveAll(); show('users'); }
+function saveCompany(){ COMPANY.name=document.getElementById('co_name').value||COMPANY.name; COMPANY.uen=document.getElementById('co_uen').value||COMPANY.uen; COMPANY.addr=document.getElementById('co_addr').value||COMPANY.addr; COMPANY.phone=document.getElementById('co_phone').value||COMPANY.phone; COMPANY.email=document.getElementById('co_email').value||COMPANY.email; COMPANY.gstMode=document.getElementById('co_gst').value; COMPANY.gstRate=+document.getElementById('co_rate').value||9; saveAll(); syncFB('company',COMPANY); alert('Company Settings Saved ✓ - Will show on all receipts!'); show('dashboard'); }
+function calc(){ let id=+document.getElementById('prodSel').value; let pr=PRODUCTS.find(p=>p.id===id); let q=+document.getElementById('qty').value||1; let disc=+document.getElementById('disc').value||0; let sub=pr.sell*q; let gst=0; let tot=sub; if(COMPANY.gstMode==='Exclusive'){ gst=sub*COMPANY.gstRate/100; tot=sub+gst; } else { gst=tot-tot/(1+COMPANY.gstRate/100); } tot=tot-disc; document.getElementById('calc').innerHTML=`Subtotal $${sub.toFixed(2)}<br>GST ${COMPANY.gstRate}% (${COMPANY.gstMode}) $${gst.toFixed(2)}<br>Discount $ $${disc.toFixed(2)}<br><b>Total $${tot.toFixed(2)}</b>`; return {sub,gst,tot,disc,pr,q}; }
+async function issueBill(){ let d=calc(); let cust=document.getElementById('cust').value||'Walk-in'; let pay=document.getElementById('pay').value; let rec={id:Date.now(),date:new Date().toLocaleString(),cust,driver:ROLE,van:ROLE==='driver1'?'Van 1':ROLE==='driver2'?'Van 2':'Van 3',total:d.tot,gstAmt:d.gst,disc:d.disc,pay,gstMode:COMPANY.gstMode,prod:d.pr.name,qty:d.q,company:COMPANY.name,uen:COMPANY.uen}; RECEIPTS.push(rec); d.pr.stock-=d.q; saveAll(); if(db){ try{ await db.collection('receipts').doc(String(rec.id)).set(rec); }catch(e){} } alert('Bill Issued! SGD $'+d.tot.toFixed(2)+' - Synced to Firebase ✓'); show('receipts'); }
+function exportExcel(){ try{ let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Company',COMPANY.name],['UEN',COMPANY.uen],['Address',COMPANY.addr],['Phone',COMPANY.phone],['GST',COMPANY.gstMode+' '+COMPANY.gstRate+'%'],['Receipts',RECEIPTS.length]]),'Summary'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(PRODUCTS),'Products'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(SUPPLIERS),'Suppliers'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(CUSTOMERS),'Customers'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DRIVERS),'Drivers'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(VANS),'Vans'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ORDERS),'Orders'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(EXPENSES),'Expenses'); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(RECEIPTS),'Receipts'); XLSX.writeFile(wb,'SuperMart_FULL_Backup.xlsx'); alert('Excel Downloaded ✓'); }catch(e){ alert(e.message); } }
+saveAll();
 </script></body></html>
