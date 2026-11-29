@@ -14,7 +14,15 @@
 <p class="text-sm text-gray-600 mt-2">Step 1: Go to <b>firebase.google.com</b> > Create Project <b>supermart-sg</b> > Firestore > Create Database > Test Mode</p>
 <p class="text-sm text-gray-600 mt-1">Step 2: Project Settings > Your Apps > Web > Copy config</p>
 <p class="text-sm text-gray-600 mt-1">Step 3: Paste your Firebase config below OR click Skip to use Local Mode (single device)</p>
-<textarea id="fbConfig" rows="4" placeholder='Paste your firebaseConfig here, e.g. {"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 border rounded mt-3 text-xs"></textarea>
+<p class="text-xs font-bold mt-3">EASY MODE - Just fill 6 boxes, no JSON needed! Copy each line from Firebase:</p>
+<input id="f_apiKey" placeholder="apiKey - e.g. AIza..." class="w-full p-2 border rounded mt-2 text-xs">
+<input id="f_authDomain" placeholder="authDomain - e.g. delivery-xxxx.firebaseapp.com" class="w-full p-2 border rounded mt-2 text-xs">
+<input id="f_projectId" placeholder="projectId - e.g. delivery-xxxx" class="w-full p-2 border rounded mt-2 text-xs">
+<input id="f_storage" placeholder="storageBucket - e.g. delivery-xxxx.appspot.com" class="w-full p-2 border rounded mt-2 text-xs">
+<input id="f_sender" placeholder="messagingSenderId - e.g. 123456789" class="w-full p-2 border rounded mt-2 text-xs">
+<input id="f_appId" placeholder="appId - e.g. 1:123...:web:abc" class="w-full p-2 border rounded mt-2 text-xs">
+<p class="text-xs text-gray-500 mt-2">OR paste full JSON below (optional):</p>
+<textarea id="fbConfig" rows="2" placeholder='Optional: paste whole { apiKey... } here' class="w-full p-2 border rounded mt-1 text-xs"></textarea>
 <button onclick="saveFB()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold mt-2">Save Firebase & Continue</button>
 <button onclick="skipFB()" class="w-full bg-gray-200 p-3 rounded-lg mt-2">Skip - Use Local Mode (No Sync)</button>
 <p class="text-xs text-center mt-3 text-gray-400">Firebase Spark Plan FREE - 1GB, 50k reads/day - Enough for 3 vans forever</p>
@@ -65,14 +73,28 @@ function initFB(){
 }
 function saveFB(){
   let txt = document.getElementById('fbConfig').value.trim();
-  if(!txt){ alert('Paste your Firebase config JSON first, or click Skip'); return; }
-  try{
-    let cfg = JSON.parse(txt);
-    localStorage.setItem('sm_fb', JSON.stringify(cfg));
-    FB_CONFIG = cfg;
-    alert('Firebase Saved! Now login - 3 vans will sync live');
-    showLogin();
-  }catch(e){ alert('Invalid JSON. Copy the whole { apiKey... } object from Firebase console'); }
+  let cfg = null;
+  if(txt){
+    try{ cfg = JSON.parse(txt); }catch(e){
+      // Try to fix common mistakes: user pasted with const firebaseConfig = ...
+      let m = txt.match(/\{[^]*\}/);
+      if(m){ try{ cfg = JSON.parse(m[0]); }catch(e2){} }
+      if(!cfg){ alert('Invalid JSON. Try EASY MODE above - fill 6 boxes one by one, leave JSON box empty'); return; }
+    }
+  } else {
+    let apiKey=document.getElementById('f_apiKey').value.trim();
+    let authDomain=document.getElementById('f_authDomain').value.trim();
+    let projectId=document.getElementById('f_projectId').value.trim();
+    let storageBucket=document.getElementById('f_storage').value.trim();
+    let messagingSenderId=document.getElementById('f_sender').value.trim();
+    let appId=document.getElementById('f_appId').value.trim();
+    if(!apiKey || !projectId){ alert('Please fill apiKey and projectId at least (copy from Firebase)'); return; }
+    cfg={apiKey,authDomain,projectId,storageBucket,messagingSenderId,appId};
+  }
+  localStorage.setItem('sm_fb', JSON.stringify(cfg));
+  FB_CONFIG = cfg;
+  alert('Firebase Saved! Now login - 3 vans will sync live');
+  showLogin();
 }
 function skipFB(){ showLogin(); }
 function showLogin(){
